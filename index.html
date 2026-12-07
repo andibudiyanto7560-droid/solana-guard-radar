@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,381 +6,372 @@
   <title>Solana Guard Radar — Long-Tail Token Risk & Liquidity Scanner</title>
   <style>
     :root {
-      --bg: #070b14; --card: #0f172a; --inner: #090e1a; --border: #1e293b;
+      --bg: #070b14; --card: #0f172a; --card-dark: #090e1a; --border: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --purple: #9945FF; --green: #14F195;
-      --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+      --pass: #10b981; --warn: #f59e0b; --danger: #f43f5e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: space-between; line-height: 1.5;
-    }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .hidden { display: none !important; }
-    header { background: rgba(7,11,20,0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 16px; width: 100%; }
-    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px 14px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-box {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--purple), var(--green));
-      color: #050810; font-weight: 900; font-size: 16px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .brand h1 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge-cg {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px;
-      border-radius: 999px; background: rgba(16,185,129,0.15); color: var(--green);
-      border: 1px solid rgba(20,241,149,0.35);
-    }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .api-toggle {
-      background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 8px 12px;
-      border-radius: 10px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .logo { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, var(--purple), var(--green)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #070b14; font-size: 18px; }
+    h1 { font-size: 20px; font-weight: 800; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .api-pill { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
     .dot.active { background: var(--green); }
-    .api-drawer { background: #0b1120; border-top: 1px solid var(--border); padding: 12px 0; }
-    .api-drawer-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    input[type="text"], input[type="password"] {
-      background: var(--inner); border: 1px solid #334155; color: var(--text);
-      padding: 11px 14px; border-radius: 10px; font-size: 13px; width: 100%; outline: none;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 220px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-dark); color: var(--text); font-size: 14px; outline: none; }
     input:focus { border-color: var(--green); }
-    main { padding: 24px 0 40px; flex: 1; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-    }
-    .label-sm {
-      display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px;
-    }
-    .search-row { display: flex; flex-direction: column; gap: 10px; }
-    @media (min-width: 640px) { .search-row { flex-direction: row; } .search-row input { flex: 1; } }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple), var(--green)); color: #050810;
-      font-weight: 800; font-size: 14px; padding: 12px 22px; border: none; border-radius: 10px; cursor: pointer;
-    }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-emerald {
-      background: var(--emerald); color: #050810; border: none;
-      padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .btn-sky {
-      background: #38bdf8; color: #050810; border: none;
-      padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .quick-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-    .chip {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .banner { padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 18px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
-    .banner.error { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.5); color: #fecdd3; }
-    .summary-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
-    @media (min-width: 768px) { .summary-grid { grid-template-columns: 2fr 1fr; } }
-    .summary-grid .card { margin-bottom: 0; }
-    .token-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-    .token-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .token-title h2 { font-size: 22px; font-weight: 800; }
-    .sym-tag { background: #1e293b; color: var(--green); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
-    .mint-text { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 4px; }
-    .risk-pill { padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; border: 1px solid currentColor; }
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-    @media (min-width: 640px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
-    .metric-label { font-size: 11px; color: var(--muted); }
-    .metric-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-    .score-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .score-num { font-size: 48px; font-weight: 900; line-height: 1.1; margin: 8px 0; }
-    .bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 12px; }
-    .bar-fill { height: 100%; transition: width 0.4s ease; }
-    .factors-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
-    @media (min-width: 640px) { .factors-grid { grid-template-columns: repeat(2, 1fr); } }
-    .factor-item { background: var(--inner); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .factor-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .factor-title { font-size: 13px; font-weight: 700; }
-    .status-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid; }
-    .tag-pass { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.35); }
-    .tag-warn { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
-    .tag-danger { background: rgba(244,63,94,0.15); color: #fb7185; border-color: rgba(244,63,94,0.35); }
-    .factor-desc { font-size: 12px; color: var(--muted); }
-    .card-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .canvas-wrap { background: var(--inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px; overflow-x: auto; text-align: center; }
-    canvas { max-width: 100%; height: auto; border-radius: 8px; }
-    footer { border-top: 1px solid var(--border); padding: 18px 16px; text-align: center; font-size: 12px; color: #64748b; }
-    footer span { color: var(--green); font-weight: 700; }
+    button { padding: 12px 18px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn-primary { background: linear-gradient(90deg, var(--purple), var(--green)); color: #070b14; }
+    .btn-secondary { background: var(--card-dark); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary:disabled { opacity: 0.6; }
+    .quick-bar { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .chip { background: var(--card-dark); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; background: rgba(20,241,149,0.1); border: 1px solid var(--green); color: var(--green); font-size: 13px; }
+    .banner.error { background: rgba(244,63,94,0.1); border-color: var(--danger); color: #fb7185; }
+    .token-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .badge { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .metric-box { background: var(--card-dark); border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
+    .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .metric-val { font-size: 18px; font-weight: 800; font-family: monospace; }
+    .score-wrap { background: var(--card-dark); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 16px; }
+    .score-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .score-num { font-size: 28px; font-weight: 800; font-family: monospace; }
+    .bar-bg { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.4s ease; }
+    .factor-item { background: var(--card-dark); border: 1px solid var(--border); padding: 12px; border-radius: 10px; margin-bottom: 8px; }
+    .factor-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight: 700; font-size: 13px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; }
+    .tag-pass { background: rgba(16,185,129,0.15); color: var(--pass); }
+    .tag-warn { background: rgba(245,158,11,0.15); color: var(--warn); }
+    .tag-danger { background: rgba(244,63,94,0.15); color: var(--danger); }
+    .factor-detail { font-size: 12px; color: var(--muted); }
+    canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; display: block; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="header-inner">
-        <div class="brand">
-          <div class="logo-box">SG</div>
-          <div>
-            <h1>Solana Guard Radar <span class="badge-cg">CoinGecko Data</span></h1>
-            <p>Long-Tail Liquidity & Rug-Risk Intelligence</p>
-          </div>
-        </div>
-        <button class="api-toggle" onclick="toggleApiBox()">
-          <span id="apiStatusDot" class="dot"></span>
-          <span id="apiStatusText">Public / Demo Mode</span>
-        </button>
-      </div>
-    </div>
-    <div id="apiBox" class="api-drawer hidden">
-      <div class="container">
-        <div class="api-drawer-row">
-          <input id="cgApiKey" type="password" placeholder="Paste CoinGecko Analyst / Pro API Key (CG-xxxx...)" style="flex:1; min-width:200px;" />
-          <button class="btn-emerald" onclick="saveApiKey()">Save Key</button>
-          <button class="btn-secondary" onclick="clearApiKey()">Reset</button>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SG</div>
+        <div>
+          <h1>Solana Guard Radar</h1>
+          <div class="subtitle">Long-Tail Liquidity &amp; Rug-Risk Intelligence • CoinGecko Data</div>
         </div>
       </div>
-    </div>
-  </header>
+      <div class="api-pill" onclick="toggleApiBox()">
+        <span id="apiStatusDot" class="dot"></span>
+        <span id="apiStatusText">Public / Demo Mode</span>
+      </div>
+    </header>
 
-  <main class="container">
-    <section class="card">
-      <label class="label-sm">Scan Solana Token Mint Address (Contract Address)</label>
-      <div class="search-row">
-        <input id="tokenInput" type="text" class="mono" placeholder="Enter Solana SPL Mint Address (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)" />
+    <div id="apiBox" class="card hidden">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Optional: CoinGecko Analyst Pro API Key (auto-falls back to CoinGecko On-Chain Public API).
+      </div>
+      <div class="row">
+        <input id="cgApiKey" type="password" placeholder="CG-xxxxxxxxxxxxxxxxxxxx" />
+        <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+        <button class="btn-secondary" onclick="clearApiKey()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; font-size:13px; margin-bottom:10px;">SCAN SOLANA TOKEN MINT ADDRESS (CONTRACT ADDRESS)</div>
+      <div class="row">
+        <input id="tokenInput" type="text" placeholder="Enter Solana SPL Mint Address (e.g. DezXAZ8z7...)" />
         <button id="scanBtn" class="btn-primary" onclick="scanToken()">Scan Risk</button>
       </div>
-      <div class="quick-row">
+      <div class="quick-bar">
         <span>Quick test:</span>
-        <button class="chip mono" onclick="quickScan('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK</button>
-        <button class="chip mono" onclick="quickScan('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">WIF</button>
-        <button class="chip mono" onclick="quickScan('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">JUP</button>
-Gunakan kode dengan hati-hati.
-PYTH
-Token Name
-SYM
-Address
-ANALYZING
+        <button class="chip" onclick="quickScan('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK</button>
+        <button class="chip" onclick="quickScan('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">WIF</button>
+        <button class="chip" onclick="quickScan('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">JUP</button>
+        <button class="chip" onclick="quickScan('HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3')">PYTH</button>
+      </div>
+    </div>
 
+    <div id="statusBanner" class="banner hidden"></div>
 
-Price (USD)$0.00
-24h Change0.00%
-Pool Liquidity$0
-FDV / MCap$0
+    <div id="resultSection" class="hidden">
+      <div class="card">
+        <div class="token-header">
+          <div>
+            <h2 style="font-size:20px;"><span id="resName">Token</span> (<span id="resSymbol">SYM</span>)</h2>
+            <div id="resAddress" style="font-family:monospace; font-size:11px; color:var(--muted); word-break:break-all;"></div>
+          </div>
+          <span id="riskBadge" class="badge">ANALYZING</span>
+        </div>
 
+        <div class="grid-4">
+          <div class="metric-box"><div class="metric-label">Price (USD)</div><div id="resPrice" class="metric-val">$0.00</div></div>
+          <div class="metric-box"><div class="metric-label">24h Change</div><div id="resChange" class="metric-val">0.00%</div></div>
+          <div class="metric-box"><div class="metric-label">Pool Liquidity</div><div id="resLiquidity" class="metric-val">$0</div></div>
+          <div class="metric-box"><div class="metric-label">FDV / MCap</div><div id="resFdv" class="metric-val">$0</div></div>
+        </div>
 
+        <div class="score-wrap">
+          <div class="score-top">
+            <span style="font-weight:700; font-size:14px;">Guard Safety Score</span>
+            <span><span id="resScore" class="score-num">85</span> <span style="color:var(--muted); font-size:12px;">/ 100 (Higher = Safer)</span></span>
+          </div>
+          <div class="bar-bg"><div id="scoreBar" class="bar-fill"></div></div>
+        </div>
 
-Guard Safety Score
-85
-out of 100 (Higher = Safer)
+        <h3 style="font-size:15px; margin-bottom:10px;">On-Chain &amp; CoinGecko Risk Diagnostics</h3>
+        <div id="riskFactors"></div>
+      </div>
 
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:4px;">X (Twitter) Intelligence Report Card</h3>
+        <p style="font-size:12px; color:var(--muted);">Download high-res PNG card and post directly to X.</p>
+        <canvas id="reportCanvas" width="900" height="470"></canvas>
+        <div class="row">
+          <button class="btn-primary" onclick="downloadCard()">Download PNG Card</button>
+          <button class="btn-secondary" onclick="shareToX()">Post Report on X</button>
+        </div>
+      </div>
+    </div>
 
-On-Chain & CoinGecko Risk Diagnostics
+    <footer>Built for Superteam Earn Hackathon • Powered by CoinGecko Data &amp; On-Chain API • Solana Guard Radar</footer>
+  </div>
 
-X (Twitter) Intelligence Report Card
-Download high-res PNG card and post directly to X.
+  <script>
+    let currentReport = null;
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('cg_analyst_key');
+      if (savedKey) { document.getElementById('cgApiKey').value = savedKey; updateApiIndicator(true); }
+    });
+    function toggleApiBox() { document.getElementById('apiBox').classList.toggle('hidden'); }
+    function saveApiKey() {
+      const val = document.getElementById('cgApiKey').value.trim();
+      if (!val) return;
+      localStorage.setItem('cg_analyst_key', val);
+      updateApiIndicator(true);
+      toggleApiBox();
+    }
+        function clearApiKey() {
+      localStorage.removeItem('cg_analyst_key');
+      document.getElementById('cgApiKey').value = '';
+      updateApiIndicator(false);
+    }
+    function updateApiIndicator(hasKey) {
+      const dot = document.getElementById('apiStatusDot');
+      const txt = document.getElementById('apiStatusText');
+      dot.classList.toggle('active', hasKey);
+      txt.textContent = hasKey ? 'CoinGecko Analyst API Active' : 'Public / Demo Mode';
+    }
+    function quickScan(addr) {
+      document.getElementById('tokenInput').value = addr;
+      scanToken();
+    }
+    function showBanner(msg, isError = false) {
+      const b = document.getElementById('statusBanner');
+      b.classList.remove('hidden', 'error');
+      if (isError) b.classList.add('error');
+      b.textContent = msg;
+    }
+    function hideBanner() { document.getElementById('statusBanner').classList.add('hidden'); }
+    function fmtUsd(num) {
+      if (!num || isNaN(num)) return '$0.00';
+      if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
+      if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
+      if (num >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'K';
+      if (num < 0.01) return '$' + num.toPrecision(4);
+      return '$' + num.toFixed(2);
+    }
+        async function scanToken() {
+      const address = document.getElementById('tokenInput').value.trim();
+      if (!address) { showBanner('Please enter a valid Solana token mint address.', true); return; }
+      const btn = document.getElementById('scanBtn');
+      btn.disabled = true; btn.textContent = 'Scanning...';
+      hideBanner();
 
+      const apiKey = localStorage.getItem('cg_analyst_key');
+      const proUrl = 'https://coingecko.com' + address + '?include=top_pools';
+      const pubUrl = 'https://geckoterminal.com' + address + '?include=top_pools';
 
-Download PNG Card
-Post Report on X
+      try {
+        let res, source = 'CoinGecko On-Chain Public API';
+        if (apiKey) {
+          res = await fetch(proUrl, { headers: { 'x-cg-pro-api-key': apiKey } });
+          if (res.ok) source = 'CoinGecko Analyst Pro API';
+          else res = await fetch(pubUrl);
+        } else {
+          res = await fetch(pubUrl);
+        }
+        if (!res.ok) throw new Error('Token not found on Solana DEX pools.');
+        const json = await res.json();
+        const data = parseCoinGeckoOnchain(json, address);
+        const report = evaluateRisk(data);
+        currentReport = report;
+        renderResults(report);
+        showBanner('Live on-chain data fetched via ' + source + '.');
+      } catch (err) {
+        showBanner('Scan error: ' + err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Scan Risk';
+      }
+    }
+    function parseCoinGeckoOnchain(json, address) {
+      const attr = json?.data?.attributes || {};
+      const pools = json?.included || [];
+      const topPool = pools[0]?.attributes || {};
+      const fdv = parseFloat(attr.fdv_usd || topPool.fdv_usd || 0);
+      const mcap = parseFloat(attr.market_cap_usd || topPool.market_cap_usd || fdv);
+      const liq = parseFloat(topPool.reserve_in_usd || attr.total_reserve_in_usd || 0);
+      const vol24h = parseFloat(topPool.volume_usd?.h24 || attr.volume_usd?.h24 || 0);
+      const change24h = parseFloat(topPool.price_change_percentage?.h24 || 0);
+      const createdAt = topPool.pool_created_at ? new Date(topPool.pool_created_at) : null;
+      const ageDays = createdAt ? Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 86400000)) : 0;
+      return {
+        address, name: attr.name || 'Unknown Token', symbol: (attr.symbol || 'TKN').toUpperCase(),
+        price: parseFloat(attr.price_usd || topPool.base_token_price_usd || 0),
+        change24h, liquidity: liq, fdv, mcap, vol24h, ageDays, dex: topPool.dex_id || 'Solana DEX'
+      };
+    }
+    function evaluateRisk(d) {
+      let score = 100;
+      const factors = [];
 
+      if (d.liquidity < 10000) {
+        score -= 35;
+        factors.push({ title: 'Liquidity Depth', status: 'DANGER', detail: 'Very thin liquidity (' + fmtUsd(d.liquidity) + '). High rug-pull & slippage risk.' });
+      } else if (d.liquidity < 100000) {
+        score -= 15;
+        factors.push({ title: 'Liquidity Depth', status: 'WARN', detail: 'Moderate long-tail liquidity (' + fmtUsd(d.liquidity) + '). Use limit orders.' });
+      } else {
+        factors.push({ title: 'Liquidity Depth', status: 'PASS', detail: 'Healthy DEX pool depth (' + fmtUsd(d.liquidity) + ') on ' + d.dex + '.' });
+      }
 
+      const fdvLiqRatio = d.liquidity > 0 ? d.fdv / d.liquidity : 999;
+      if (fdvLiqRatio > 100) {
+        score -= 25;
+        factors.push({ title: 'FDV / Liquidity Ratio', status: 'DANGER', detail: 'Extreme ratio (' + Math.round(fdvLiqRatio) + 'x). Over-inflated valuation vs pool.' });
+      } else if (fdvLiqRatio > 25) {
+        score -= 10;
+        factors.push({ title: 'FDV / Liquidity Ratio', status: 'WARN', detail: 'Elevated ratio (' + Math.round(fdvLiqRatio) + 'x). Watch for unlocks/dumps.' });
+      } else {
+        factors.push({ title: 'FDV / Liquidity Ratio', status: 'PASS', detail: 'Balanced valuation ratio (' + fdvLiqRatio.toFixed(1) + 'x).' });
+      }
 
+      if (d.ageDays < 7) {
+        score -= 20;
+        factors.push({ title: 'Pool Maturity', status: 'WARN', detail: 'Newly deployed pool (' + d.ageDays + ' days old). Early-stage risk.' });
+      } else {
+        factors.push({ title: 'Pool Maturity', status: 'PASS', detail: 'Established pool active for ' + d.ageDays + ' days.' });
+      }
 
-Built for Superteam Earn Hackathon • Powered by CoinGecko Data & On-Chain API • Solana Guard Radar
-let currentReport = null;
-window.addEventListener('DOMContentLoaded', () => {
-const savedKey = localStorage.getItem('cg_analyst_key');
-if (savedKey) {
-document.getElementById('cgApiKey').value = savedKey;
-updateApiIndicator(true);
-}
-});
-function toggleApiBox() { document.getElementById('apiBox').classList.toggle('hidden'); }
-function saveApiKey() {
-const val = document.getElementById('cgApiKey').value.trim();
-if (!val) return;
-localStorage.setItem('cg_analyst_key', val);
-updateApiIndicator(true);
-toggleApiBox();
-}
-function clearApiKey() {
-localStorage.removeItem('cg_analyst_key');
-document.getElementById('cgApiKey').value = '';
-updateApiIndicator(false);
-}
-function updateApiIndicator(hasKey) {
-const dot = document.getElementById('apiStatusDot');
-const txt = document.getElementById('apiStatusText');
-if (hasKey) { dot.classList.add('active'); txt.textContent = 'CoinGecko Analyst API Active'; }
-else { dot.classList.remove('active'); txt.textContent = 'Public / Demo Mode'; }
-}
-function quickScan(addr) { document.getElementById('tokenInput').value = addr; scanToken(); }
-function showBanner(msg, isError = false) {
-const b = document.getElementById('statusBanner');
-b.classList.remove('hidden', 'error');
-if (isError) b.classList.add('error');
-b.textContent = msg;
-}
-function hideBanner() { document.getElementById('statusBanner').classList.add('hidden'); }
-function fmtUsd(num) {
-if (!num || isNaN(num)) return '$0.00';
-if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
-if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
-if (num >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'K';
-if (num < 0.01) return '$' + num.toPrecision(4);
-return '$' + num.toFixed(2);
-}
-async function scanToken() {
-const address = document.getElementById('tokenInput').value.trim();
-if (!address) { showBanner('Please enter a valid Solana token mint address.', true); return; }
-const btn = document.getElementById('scanBtn');
-btn.disabled = true; btn.textContent = 'Scanning...';
-showBanner('Fetching real-time liquidity, FDV, and pool telemetry from CoinGecko...');
-document.getElementById('resultSection').classList.add('hidden');
-const apiKey = localStorage.getItem('cg_analyst_key');
-try {
-let tokenData = null;
-if (apiKey) {
-const proUrl = https://coingecko.com{address}?include=top_pools;
-const res = await fetch(proUrl, { headers: { 'x-cg-pro-api-key': apiKey } });
-if (res.ok) tokenData = parseCoinGeckoOnchain(await res.json(), address, 'CoinGecko Analyst Pro API');
-}
-if (!tokenData) {
-const pubUrl = https://geckoterminal.com{address}?include=top_pools;
-const res = await fetch(pubUrl);
-if (!res.ok) throw new Error('Token not found on Solana DEX pools or invalid mint address.');
-tokenData = parseCoinGeckoOnchain(await res.json(), address, 'CoinGecko On-Chain Public API');
-}
-const analysis = evaluateRisk(tokenData);
-currentReport = { ...tokenData, ...analysis };
-renderResults(currentReport);
-drawReportCard(currentReport);
-hideBanner();
-document.getElementById('resultSection').classList.remove('hidden');
-} catch (err) {
-showBanner(err.message || 'Failed to fetch token data. Check the mint address and try again.', true);
-} finally {
-btn.disabled = false; btn.textContent = 'Scan Risk';
-}
-}
-function parseCoinGeckoOnchain(json, address, sourceLabel) {
-const attr = json.data?.attributes || {};
-const included = json.included || [];
-const topPool = included.find(i => i.type === 'pool')?.attributes || {};
-return {
-name: attr.name || 'Unknown Solana Token',
-symbol: attr.symbol || 'UNKNOWN',
-address,
-price: parseFloat(attr.price_usd || topPool.base_token_price_usd || 0),
-liquidity: parseFloat(attr.total_reserve_in_usd || topPool.reserve_in_usd || 0),
-fdv: parseFloat(attr.fdv_usd || 0),
-mcap: parseFloat(attr.market_cap_usd || attr.fdv_usd || 0),
-vol24h: parseFloat(attr.volume_usd?.h24 || topPool.volume_usd?.h24 || 0),
-change24h: parseFloat(topPool.price_change_percentage?.h24 || 0),
-poolCreated: topPool.pool_created_at ? new Date(topPool.pool_created_at) : null,
-buys24h: topPool.transactions?.h24?.buys || 0,
-sells24h: topPool.transactions?.h24?.sells || 0,
-dexName: topPool.dex_id || 'Solana DEX',
-sourceLabel
-};
-}
-function evaluateRisk(d) {
-let score = 100; const factors = [];
-if (d.liquidity < 10000) { score -= 35; factors.push({ title: 'Critical Low Liquidity', status: 'DANGER', detail: Pool reserve is only ${fmtUsd(d.liquidity)}. High slippage & rug-pull exposure. }); }
-else if (d.liquidity < 50000) { score -= 18; factors.push({ title: 'Thin Long-Tail Liquidity', status: 'WARN', detail: Pool reserve (${fmtUsd(d.liquidity)}) is modest; large orders may move price sharply. }); }
-else { factors.push({ title: 'Healthy Liquidity Depth', status: 'PASS', detail: Strong pool reserve of ${fmtUsd(d.liquidity)} detected on ${d.dexName}. }); }
-const liqFdvRatio = d.fdv > 0 ? (d.liquidity / d.fdv) * 100 : 0;
-if (d.fdv > 0 && liqFdvRatio < 1) { score -= 25; factors.push({ title: 'Severe FDV Overhang', status: 'DANGER', detail: Liquidity is only ${liqFdvRatio.toFixed(2)}% of FDV (${fmtUsd(d.fdv)}). High dump risk. }); }
-else if (d.fdv > 0 && liqFdvRatio < 3) { score -= 10; factors.push({ title: 'Low Liquidity / FDV Ratio', status: 'WARN', detail: Liquidity covers ${liqFdvRatio.toFixed(2)}% of FDV. Watch token unlock schedules. }); }
-else { factors.push({ title: 'Balanced Liquidity / FDV', status: 'PASS', detail: Liquidity-to-FDV ratio stands at ${liqFdvRatio.toFixed(2)}%. }); }
-let ageDays = 999;
-if (d.poolCreated) {
-ageDays = Math.floor((Date.now() - d.poolCreated.getTime()) / (1000 * 60 * 60 * 24));
-if (ageDays < 3) { score -= 20; factors.push({ title: 'Newly Deployed Pool', status: 'DANGER', detail: Pool created ${ageDays} day(s) ago. Fresh long-tail launches carry elevated risk. }); }
-else if (ageDays < 14) { score -= 10; factors.push({ title: 'Young Market History', status: 'WARN', detail: Pool is ${ageDays} days old. Still in early price discovery. }); }
-else { factors.push({ title: 'Established Pool Age', status: 'PASS', detail: Active on-chain trading history spanning ${ageDays} days. }); }
-}
-const totalTx = d.buys24h + d.sells24h;
-const buyRatio = totalTx > 0 ? (d.buys24h / totalTx) * 100 : 50;
-if (Math.abs(d.change24h) > 60) { score -= 15; factors.push({ title: 'Extreme 24h Volatility', status: 'WARN', detail: Price swung ${d.change24h.toFixed(2)}% in 24h. Exercise strict position sizing. }); }
-else { factors.push({ title: 'Order Flow Telemetry', status: 'PASS', detail: 24h Buy/Sell split: ${buyRatio.toFixed(0)}% Buys / ${(100 - buyRatio).toFixed(0)}% Sells (${totalTx.toLocaleString()} txns). }); }
-score = Math.max(5, Math.min(99, score));
-let level = 'LOW RISK', color = '#10b981';
-if (score < 45) { level = 'HIGH RISK'; color = '#f43f5e'; }
-else if (score < 75) { level = 'MEDIUM RISK'; color = '#f59e0b'; }
-return { score, level, color, factors, liqFdvRatio, ageDays };
-}
-function renderResults(r) {
-document.getElementById('resName').textContent = r.name;
-document.getElementById('resSymbol').textContent = r.symbol;
-document.getElementById('resAddress').textContent = r.address;
-document.getElementById('resPrice').textContent = fmtUsd(r.price);
-const chgEl = document.getElementById('resChange');
-chgEl.textContent = ${r.change24h >= 0 ? '+' : ''}${r.change24h.toFixed(2)}%;
-chgEl.style.color = r.change24h >= 0 ? '#34d399' : '#fb7185';
-document.getElementById('resLiquidity').textContent = fmtUsd(r.liquidity);
-document.getElementById('resFdv').textContent = fmtUsd(r.fdv);
-const scoreEl = document.getElementById('resScore');
-scoreEl.textContent = r.score; scoreEl.style.color = r.color;
-const bar = document.getElementById('scoreBar');
-bar.style.width = ${r.score}%; bar.style.backgroundColor = r.color;
-const badge = document.getElementById('riskBadge');
-badge.textContent = r.level; badge.style.color = r.color; badge.style.backgroundColor = ${r.color}18;
-document.getElementById('riskFactors').innerHTML = r.factors.map(f => {
-const cls = f.status === 'PASS' ? 'tag-pass' : f.status === 'WARN' ? 'tag-warn' : 'tag-danger';
-return <div class="factor-item"><div class="factor-top"><span class="factor-title">${f.title}</span><span class="status-tag ${cls}">${f.status}</span></div><p class="factor-desc">${f.detail}</p></div>;
-}).join('');
-}
-function drawReportCard(r) {
-const canvas = document.getElementById('reportCanvas');
-const ctx = canvas.getContext('2d');
-const bg = ctx.createLinearGradient(0, 0, 900, 470);
-bg.addColorStop(0, '#070b14'); bg.addColorStop(1, '#0f172a');
-ctx.fillStyle = bg; ctx.fillRect(0, 0, 900, 470);
-ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 872, 442);
-ctx.fillStyle = '#9945FF'; ctx.fillRect(40, 38, 12, 34);
-ctx.fillStyle = '#14F195'; ctx.fillRect(52, 38, 12, 34);
-ctx.fillStyle = '#ffffff'; ctx.font = '800 24px sans-serif'; ctx.fillText('SOLANA GUARD RADAR', 78, 63);
-ctx.fillStyle = '#94a3b8'; ctx.font = '600 14px sans-serif'; ctx.fillText('LONG-TAIL TOKEN RISK & LIQUIDITY SCANNER • POWERED BY COINGECKO', 40, 95);
-ctx.fillStyle = ${r.color}25; ctx.fillRect(650, 38, 210, 44);
-ctx.strokeStyle = r.color; ctx.lineWidth = 2; ctx.strokeRect(650, 38, 210, 44);
-ctx.fillStyle = r.color; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(r.level, 755, 66); ctx.textAlign = 'left';
-ctx.fillStyle = '#ffffff'; ctx.font = '800 34px sans-serif'; ctx.fillText(${r.name} ($${r.symbol}), 40, 155);
-ctx.fillStyle = '#64748b'; ctx.font = '500 15px monospace'; ctx.fillText(Mint: ${r.address}, 40, 182);
-ctx.fillStyle = '#090e1a'; ctx.fillRect(650, 115, 210, 130); ctx.strokeStyle = '#1e293b'; ctx.strokeRect(650, 115, 210, 130);
-ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('GUARD SAFETY SCORE', 755, 142);
-ctx.fillStyle = r.color; ctx.font = '800 54px monospace'; ctx.fillText(${r.score}/100, 755, 202); ctx.textAlign = 'left';
-const metrics = [
-{ label: 'PRICE (USD)', val: fmtUsd(r.price) },
-{ label: 'POOL LIQUIDITY', val: fmtUsd(r.liquidity) },
-{ label: 'FDV', val: fmtUsd(r.fdv) },
-{ label: 'LIQ / FDV RATIO', val: ${r.liqFdvRatio.toFixed(2)}% }
-];
-metrics.forEach((m, idx) => {
-const x = 40 + idx * 208, y = 270;
-ctx.fillStyle = '#090e1a'; ctx.fillRect(x, y, 194, 92); ctx.strokeStyle = '#1e293b'; ctx.strokeRect(x, y, 194, 92);
-ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px sans-serif'; ctx.fillText(m.label, x + 16, y + 30);
-ctx.fillStyle = '#f8fafc'; ctx.font = '800 22px monospace'; ctx.fillText(m.val, x + 16, y + 66);
-});
-ctx.fillStyle = '#64748b'; ctx.font = '600 13px sans-serif'; ctx.fillText(Scanned: ${new Date().toUTCString()} • Data: CoinGecko API, 40, 422);
-ctx.fillStyle = '#14F195'; ctx.textAlign = 'right'; ctx.fillText('@Abdul107560 • Solana Guard Radar', 860, 422); ctx.textAlign = 'left';
-}
-function downloadCard() {
-if (!currentReport) return;
-const link = document.createElement('a');
-link.download = solana-guard-${currentReport.symbol.toLowerCase()}-report.png;
-link.href = document.getElementById('reportCanvas').toDataURL('image/png');
-link.click();
-}
-function shareToX() {
-if (!currentReport) return;
-const r = currentReport;
-const text = 🛡️ Solana Guard Radar Scan: $${r.symbol}\n\n• Guard Safety Score: ${r.score}/100 (${r.level})\n• Pool Liquidity: ${fmtUsd(r.liquidity)}\n• Liq/FDV Ratio: ${r.liqFdvRatio.toFixed(2)}%\n• Mint: ${r.address}\n\nPowered by @coingecko Data #Solana #DeFi;
-window.open(https://twitter.com{encodeURIComponent(text)}, '_blank');
-}
+      const volLiq = d.liquidity > 0 ? d.vol24h / d.liquidity : 0;
+      if (volLiq > 10 || Math.abs(d.change24h) > 60) {
+        score -= 15;
+        factors.push({ title: '24h Volatility & Wash Check', status: 'WARN', detail: 'High turnover (' + volLiq.toFixed(1) + 'x liq) or sharp price swing (' + d.change24h.toFixed(1) + '%).' });
+      } else {
+        factors.push({ title: '24h Volatility & Wash Check', status: 'PASS', detail: 'Normal 24h volume (' + fmtUsd(d.vol24h) + ') relative to liquidity.' });
+      }
 
+      score = Math.max(5, Math.min(99, score));
+      let level = 'LOW RISK', color = '#10b981';
+      if (score < 50) { level = 'HIGH RUG RISK'; color = '#f43f5e'; }
+      else if (score < 75) { level = 'MODERATE RISK'; color = '#f59e0b'; }
 
+      return { ...d, score, level, color, factors };
+    }
+    function renderResults(r) {
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('resName').textContent = r.name;
+      document.getElementById('resSymbol').textContent = r.symbol;
+      document.getElementById('resAddress').textContent = r.address;
+      document.getElementById('resPrice').textContent = fmtUsd(r.price);
+
+      const chg = document.getElementById('resChange');
+      chg.textContent = (r.change24h >= 0 ? '+' : '') + r.change24h.toFixed(2) + '%';
+      chg.style.color = r.change24h >= 0 ? '#10b981' : '#f43f5e';
+
+      document.getElementById('resLiquidity').textContent = fmtUsd(r.liquidity);
+      document.getElementById('resFdv').textContent = fmtUsd(r.fdv);
+
+      const badge = document.getElementById('riskBadge');
+      badge.textContent = r.level;
+      badge.style.background = r.color + '22';
+      badge.style.color = r.color;
+
+      document.getElementById('resScore').textContent = r.score;
+      document.getElementById('resScore').style.color = r.color;
+      const bar = document.getElementById('scoreBar');
+      bar.style.width = r.score + '%';
+      bar.style.background = r.color;
+
+      document.getElementById('riskFactors').innerHTML = r.factors.map(f => {
+        const cls = f.status === 'PASS' ? 'tag-pass' : f.status === 'WARN' ? 'tag-warn' : 'tag-danger';
+        return `<div class="factor-item"><div class="factor-head"><span>${f.title}</span><span class="tag ${cls}">${f.status}</span></div><div class="factor-detail">${f.detail}</div></div>`;
+      }).join('');
+
+      drawReportCard(r);
+    }
+
+    function drawReportCard(r) {
+      const c = document.getElementById('reportCanvas');
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 900, 470);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, 864, 434);
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 0);
+      grad.addColorStop(0, '#9945FF'); grad.addColorStop(1, '#14F195');
+      ctx.fillStyle = grad; ctx.fillRect(18, 18, 864, 8);
+
+      ctx.fillStyle = '#14F195'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('SOLANA GUARD RADAR • RISK INTELLIGENCE', 46, 65);
+
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(`${r.name} ($${r.symbol})`, 46, 118);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '15px monospace';
+      ctx.fillText('Mint: ' + r.address, 46, 148);
+
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(46, 175, 808, 115);
+      ctx.fillStyle = r.color; ctx.font = 'bold 46px monospace';
+      ctx.fillText(`${r.score}/100`, 70, 245);
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(r.level, 280, 240);
+
+      const stats = [
+        ['PRICE', fmtUsd(r.price)],
+        ['LIQUIDITY', fmtUsd(r.liquidity)],
+        ['FDV', fmtUsd(r.fdv)],
+        ['POOL AGE', r.ageDays + 'd']
+      ];
+      stats.forEach((s, i) => {
+        const x = 46 + i * 205;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(x, 310, 192, 85);
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(s[0], x + 16, 338);
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 22px monospace'; ctx.fillText(s[1], x + 16, 372);
+      });
+
+      ctx.fillStyle = '#64748b'; ctx.font = '14px sans-serif';
+      ctx.fillText('Data: CoinGecko On-Chain API • solana-guard-radar.vercel.app', 46, 430);
+    }
+
+    function downloadCard() {
+      if (!currentReport) return;
+      const link = document.createElement('a');
+      link.download = `${currentReport.symbol}-solana-guard-report.png`;
+      link.href = document.getElementById('reportCanvas').toDataURL('image/png');
+      link.click();
+    }
+
+    function shareToX() {
+      if (!currentReport) return;
+      const text = `🛡️ Solana Guard Radar Scan: $${currentReport.symbol}\n\n• Safety Score: ${currentReport.score}/100 (${currentReport.level})\n• Pool Liquidity: ${fmtUsd(currentReport.liquidity)}\n• FDV: ${fmtUsd(currentReport.fdv)}\n\nScan any Solana long-tail token powered by @coingecko data:\nhttps://vercel.app #CoinGecko #DeFi`;
+      window.open('https://twitter.com' + encodeURIComponent(text), '_blank');
+    }
+  </script>
+</body>
+</html>
