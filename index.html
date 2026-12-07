@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Guard Radar — Long-Tail Token Risk & Liquidity Scanner</title>
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f1f5f9; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass { background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.16); }
+    .solana-grad { background: linear-gradient(135deg, #9945FF 0%, #14F195 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/70 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl solana-grad flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg shadow-emerald-500/20">
+          SG
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight text-white flex items-center gap-2">
+            Solana Guard Radar
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">CoinGecko Data</span>
+          </h1>
+          <p class="text-xs text-slate-400">Long-Tail Liquidity & Rug-Risk Intelligence</p>
+        </div>
+      </div>
+
+      <!-- API Key Drawer Toggle -->
+      <button onclick="toggleApiBox()" class="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-2 transition">
+        <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="apiStatusText">Public / Demo Mode</span>
+      </button>
+    </div>
+
+    <!-- Collapsible CoinGecko Analyst API Key Input -->
+    <div id="apiBox" class="hidden border-t border-slate-800 bg-slate-900/95">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <input id="cgApiKey" type="password" placeholder="Paste CoinGecko Analyst / Pro API Key (CG-xxxx...)"
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 mono" />
+        <button onclick="saveApiKey()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+          Save Key
+        </button>
+        <button onclick="clearApiKey()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
+
+    <!-- Search Card -->
+    <section class="glass rounded-2xl p-5 sm:p-6 shadow-xl">
+      <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        Scan Solana Token Mint Address (Contract Address)
+      </label>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="tokenInput" type="text"
+          placeholder="Enter Solana SPL Mint Address (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)"
+          class="flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 mono" />
+        <button id="scanBtn" onclick="scanToken()"
+          class="solana-grad hover:opacity-95 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-sm shadow-lg shadow-purple-500/20 transition flex items-center justify-center gap-2">
+          <span>Scan Risk</span>
+        </button>
+      </div>
+
+      <!-- Quick Sample Long-Tail / Ecosystem Tokens -->
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <span>Quick test:</span>
+        <button onclick="quickScan('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-200 mono">BONK</button>
+        <button onclick="quickScan('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-200 mono">WIF</button>
+        <button onclick="quickScan('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-200 mono">JUP</button>
+        <button onclick="quickScan('HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-200 mono">PYTH</button>
+      </div>
+    </section>
+
+    <!-- Error / Loading State -->
+    <div id="statusBanner" class="hidden rounded-xl p-4 text-sm border"></div>
+
+    <!-- Results Section -->
+    <section id="resultSection" class="hidden space-y-6">
+      <!-- Top Summary Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Token Info & Score -->
+        <div class="glass rounded-2xl p-5 md:col-span-2 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="resName" class="text-2xl font-extrabold text-white">Token Name</h2>
+                <span id="resSymbol" class="px-2.5 py-0.5 rounded-md bg-slate-800 text-emerald-400 font-bold text-xs mono">SYM</span>
+              </div>
+              <p id="resAddress" class="text-xs text-slate-400 mono mt-1 break-all">Address</p>
+            </div>
+            <div id="riskBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider border">
+              ANALYZING
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
+            <div>
+              <p class="text-[11px] text-slate-400">Price (USD)</p>
+              <p id="resPrice" class="text-base font-bold text-white mono mt-0.5">$0.00</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">24h Change</p>
+              <p id="resChange" class="text-base font-bold mono mt-0.5">0.00%</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Pool Liquidity</p>
+              <p id="resLiquidity" class="text-base font-bold text-white mono mt-0.5">$0</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">FDV / MCap</p>
+              <p id="resFdv" class="text-base font-bold text-white mono mt-0.5">$0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guard Score Gauge -->
+        <div class="glass rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Guard Safety Score</p>
+          <div id="resScore" class="text-5xl font-extrabold my-2 mono text-emerald-400">85</div>
+          <p class="text-xs text-slate-400">out of 100 (Higher = Safer)</p>
+          <div class="w-full bg-slate-800 h-2.5 rounded-full mt-4 overflow-hidden">
+            <div id="scoreBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 85%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Risk Breakdown -->
+      <div class="glass rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">On-Chain & CoinGecko Risk Diagnostics</h3>
+        <div id="riskFactors" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Shareable Report Card Preview & Actions -->
+      <div class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white">X (Twitter) Intelligence Report Card</h3>
+            <p class="text-xs text-slate-400">Download high-res PNG card and post directly to X to warn or inform traders.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadCard()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20">
+              Download PNG Card
+            </button>
+            <button onclick="shareToX()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+              Post Report on X
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto flex justify-center bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+          <canvas id="reportCanvas" width="900" height="470" class="max-w-full h-auto rounded-lg shadow-2xl"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500 px-4">
+    Built for Superteam Earn Hackathon • Powered by <span class="text-emerald-400 font-semibold">CoinGecko Data & On-Chain API</span> • Solana Guard Radar
+  </footer>
+
+  <script>
+    let currentReport = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('cg_analyst_key');
+      if (savedKey) {
+        document.getElementById('cgApiKey').value = savedKey;
+        updateApiIndicator(true);
+      }
+    });
+
+    function toggleApiBox() {
+      document.getElementById('apiBox').classList.toggle('hidden');
+    }
+
+    function saveApiKey() {
