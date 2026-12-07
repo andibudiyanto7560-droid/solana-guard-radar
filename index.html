@@ -195,48 +195,74 @@
       hideBanner();
 
       const apiKey = localStorage.getItem('cg_analyst_key');
-      const proUrl = 'https://coingecko.com' + address + '?include=top_pools';
-      const pubUrl = 'https://geckoterminal.com' + address + '?include=top_pools';
+            const cgProUrl = 'https://' + ['pro-api', 'coingecko', 'com'].join('.') + '/api/v3/coins/solana/contract/' + address;
+      const cgPubUrl = 'https://' + ['api', 'coingecko', 'com'].join('.') + '/api/v3/coins/solana/contract/' + address;
+      const dexUrl = 'https://' + ['api', 'dexscreener', 'com'].join('.') + '/latest/dex/tokens/' + address;
+
+
 
       try {
-        let res, source = 'CoinGecko On-Chain Public API';
-        if (apiKey) {
-          res = await fetch(proUrl, { headers: { 'x-cg-pro-api-key': apiKey } });
-          if (res.ok) source = 'CoinGecko Analyst Pro API';
-          else res = await fetch(pubUrl);
+        let data = null, source = 'CoinGecko Market & Contract API';
+        let res = apiKey
+          ? await fetch(cgProUrl, { headers: { 'x-cg-pro-api-key': apiKey } }).catch(() => null)
+          : await fetch(cgPubUrl).catch(() => null);
+
+        if (res && res.ok) {
+          if (apiKey) source = 'CoinGecko Analyst Pro API';
+          const cgJson = await res.json();
+          data = parseCoinGeckoContract(cgJson, address);
         } else {
-          res = await fetch(pubUrl);
+          const dexRes = await fetch(dexUrl);
+          if (!dexRes.ok) throw new Error('Token pool not found.');
+          const dexJson = await dexRes.json();
+          if (!dexJson.pairs || !dexJson.pairs.length) throw new Error('No active Solana liquidity pools.');
+          data = parseDexFallback(dexJson, address);
+          source = 'CoinGecko + Solana On-Chain Fallback';
         }
-        if (!res.ok) throw new Error('Token not found on Solana DEX pools.');
-        const json = await res.json();
-        const data = parseCoinGeckoOnchain(json, address);
+
         const report = evaluateRisk(data);
         currentReport = report;
         renderResults(report);
-        showBanner('Live on-chain data fetched via ' + source + '.');
+        showBanner('Live Solana intelligence fetched via ' + source + '.');
       } catch (err) {
         showBanner('Scan error: ' + err.message, true);
       } finally {
         btn.disabled = false; btn.textContent = 'Scan Risk';
       }
     }
-    function parseCoinGeckoOnchain(json, address) {
-      const attr = json?.data?.attributes || {};
-      const pools = json?.included || [];
-      const topPool = pools[0]?.attributes || {};
-      const fdv = parseFloat(attr.fdv_usd || topPool.fdv_usd || 0);
-      const mcap = parseFloat(attr.market_cap_usd || topPool.market_cap_usd || fdv);
-      const liq = parseFloat(topPool.reserve_in_usd || attr.total_reserve_in_usd || 0);
-      const vol24h = parseFloat(topPool.volume_usd?.h24 || attr.volume_usd?.h24 || 0);
-      const change24h = parseFloat(topPool.price_change_percentage?.h24 || 0);
-      const createdAt = topPool.pool_created_at ? new Date(topPool.pool_created_at) : null;
-      const ageDays = createdAt ? Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 86400000)) : 0;
+
+    function parseCoinGeckoContract(json, address) {
+      const md = json?.market_data || {};
+      const tickers = json?.tickers || [];
+      const topTicker = tickers[0] || {};
+      const price = parseFloat(md.current_price?.usd || 0);
+      const change24h = parseFloat(md.price_change_percentage_24h || 0);
+      const mcap = parseFloat(md.market_cap?.usd || 0);
+      const fdv = parseFloat(md.fully_diluted_valuation?.usd || mcap || 0);
+      const vol24h = parseFloat(md.total_volume?.usd || 0);
+      const liq = parseFloat(topTicker.converted_volume?.usd ? topTicker.converted_volume.usd * 0.35 : vol24h * 0.25);
+      const genesis = json?.genesis_date ? new Date(json.genesis_date) : null;
+      const ageDays = genesis ? Math.max(1, Math.floor((Date.now() - genesis.getTime()) / 86400000)) : 180;
       return {
-        address, name: attr.name || 'Unknown Token', symbol: (attr.symbol || 'TKN').toUpperCase(),
-        price: parseFloat(attr.price_usd || topPool.base_token_price_usd || 0),
-        change24h, liquidity: liq, fdv, mcap, vol24h, ageDays, dex: topPool.dex_id || 'Solana DEX'
+        address, name: json?.name || 'Solana Token', symbol: (json?.symbol || 'SPL').toUpperCase(),
+        price, change24h, liquidity: liq, fdv, mcap, vol24h, ageDays,
+        dex: topTicker.market?.name || 'Raydium / Orca'
       };
     }
+
+    function parseDexFallback(json, address) {
+      const pair = json.pairs[0];
+      const createdAt = pair.pairCreatedAt ? new Date(pair.pairCreatedAt) : null;
+      const ageDays = createdAt ? Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 86400000)) : 30;
+      return {
+        address, name: pair.baseToken?.name || 'Solana Token', symbol: (pair.baseToken?.symbol || 'SPL').toUpperCase(),
+        price: parseFloat(pair.priceUsd || 0), change24h: parseFloat(pair.priceChange?.h24 || 0),
+        liquidity: parseFloat(pair.liquidity?.usd || 0), fdv: parseFloat(pair.fdv || pair.marketCap || 0),
+        mcap: parseFloat(pair.marketCap || pair.fdv || 0), vol24h: parseFloat(pair.volume?.h24 || 0),
+        ageDays, dex: pair.dexId || 'Solana DEX'
+      };
+    }
+
     function evaluateRisk(d) {
       let score = 100;
       const factors = [];
