@@ -7,103 +7,62 @@
   <title>Solana Guard Radar — Long-Tail Token Risk & Liquidity Scanner</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0f172a;
-      --card-inner: #090e1a;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --purple: #9945FF;
-      --green: #14F195;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
+      --bg: #070b14; --card: #0f172a; --inner: #090e1a; --border: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --purple: #9945FF; --green: #14F195;
+      --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      line-height: 1.5;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: space-between; line-height: 1.5;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .hidden { display: none !important; }
-
-    header {
-      background: rgba(7, 11, 20, 0.92);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
+    header { background: rgba(7,11,20,0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
     .container { max-width: 960px; margin: 0 auto; padding: 0 16px; width: 100%; }
-    .header-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 0;
-    }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-box {
       width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, var(--purple), var(--green));
       color: #050810; font-weight: 900; font-size: 16px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .brand h1 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge-cg {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
-      padding: 2px 8px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15); color: var(--green);
-      border: 1px solid rgba(20, 241, 149, 0.35);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px;
+      border-radius: 999px; background: rgba(16,185,129,0.15); color: var(--green);
+      border: 1px solid rgba(20,241,149,0.35);
     }
     .brand p { font-size: 12px; color: var(--muted); }
-
     .api-toggle {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 8px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
     .dot.active { background: var(--green); }
-
-    .api-drawer {
-      background: #0b1120; border-top: 1px solid var(--border); padding: 12px 0;
-    }
+    .api-drawer { background: #0b1120; border-top: 1px solid var(--border); padding: 12px 0; }
     .api-drawer-row { display: flex; flex-wrap: wrap; gap: 8px; }
     input[type="text"], input[type="password"] {
-      background: var(--card-inner); border: 1px solid #334155; color: var(--text);
+      background: var(--inner); border: 1px solid #334155; color: var(--text);
       padding: 11px 14px; border-radius: 10px; font-size: 13px; width: 100%; outline: none;
     }
     input:focus { border-color: var(--green); }
-
     main { padding: 24px 0 40px; flex: 1; }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; margin-bottom: 18px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
     }
     .label-sm {
       display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px;
     }
     .search-row { display: flex; flex-direction: column; gap: 10px; }
-    @media (min-width: 640px) {
-      .search-row { flex-direction: row; }
-      .search-row input { flex: 1; }
-    }
+    @media (min-width: 640px) { .search-row { flex-direction: row; } .search-row input { flex: 1; } }
     .btn-primary {
-      background: linear-gradient(135deg, var(--purple), var(--green));
-      color: #050810; font-weight: 800; font-size: 14px;
-      padding: 12px 22px; border: none; border-radius: 10px; cursor: pointer;
-      white-space: nowrap;
+      background: linear-gradient(135deg, var(--purple), var(--green)); color: #050810;
+      font-weight: 800; font-size: 14px; padding: 12px 22px; border: none; border-radius: 10px; cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
@@ -118,61 +77,33 @@
       background: #38bdf8; color: #050810; border: none;
       padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-
-    .quick-row {
-      margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      font-size: 12px; color: var(--muted);
-    }
+    .quick-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
     .chip {
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
       padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-
-    .banner {
-      padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 18px;
-      background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
-    }
-    .banner.error {
-      background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.5); color: #fecdd3;
-    }
-
+    .banner { padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 18px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .banner.error { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.5); color: #fecdd3; }
     .summary-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
-    @media (min-width: 768px) {
-      .summary-grid { grid-template-columns: 2fr 1fr; }
-    }
+    @media (min-width: 768px) { .summary-grid { grid-template-columns: 2fr 1fr; } }
     .summary-grid .card { margin-bottom: 0; }
     .token-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .token-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .token-title h2 { font-size: 22px; font-weight: 800; }
-    .sym-tag {
-      background: #1e293b; color: var(--green); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
-    }
+    .sym-tag { background: #1e293b; color: var(--green); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
     .mint-text { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 4px; }
-    .risk-pill {
-      padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800;
-      letter-spacing: 0.05em; border: 1px solid currentColor;
-    }
-
-    .metrics-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
-      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
-    }
+    .risk-pill { padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; border: 1px solid currentColor; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
     @media (min-width: 640px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
     .metric-label { font-size: 11px; color: var(--muted); }
     .metric-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-
-    .score-card {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    }
+    .score-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     .score-num { font-size: 48px; font-weight: 900; line-height: 1.1; margin: 8px 0; }
     .bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 12px; }
     .bar-fill { height: 100%; transition: width 0.4s ease; }
-
     .factors-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     @media (min-width: 640px) { .factors-grid { grid-template-columns: repeat(2, 1fr); } }
-    .factor-item {
-      background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-    }
+    .factor-item { background: var(--inner); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .factor-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .factor-title { font-size: 13px; font-weight: 700; }
     .status-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid; }
@@ -180,24 +111,15 @@
     .tag-warn { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
     .tag-danger { background: rgba(244,63,94,0.15); color: #fb7185; border-color: rgba(244,63,94,0.35); }
     .factor-desc { font-size: 12px; color: var(--muted); }
-
     .card-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .canvas-wrap {
-      background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; overflow-x: auto; text-align: center;
-    }
+    .canvas-wrap { background: var(--inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px; overflow-x: auto; text-align: center; }
     canvas { max-width: 100%; height: auto; border-radius: 8px; }
-
-    footer {
-      border-top: 1px solid var(--border); padding: 18px 16px; text-align: center;
-      font-size: 12px; color: #64748b;
-    }
+    footer { border-top: 1px solid var(--border); padding: 18px 16px; text-align: center; font-size: 12px; color: #64748b; }
     footer span { color: var(--green); font-weight: 700; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="container">
       <div class="header-inner">
@@ -214,7 +136,6 @@
         </button>
       </div>
     </div>
-
     <div id="apiBox" class="api-drawer hidden">
       <div class="container">
         <div class="api-drawer-row">
@@ -232,37 +153,30 @@
       <div class="search-row">
         <input id="tokenInput" type="text" class="mono" placeholder="Enter Solana SPL Mint Address (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)" />
         <button id="scanBtn" class="btn-primary" onclick="scanToken()">Scan Risk</button>
+      </div>
+      <div class="quick-row">
+        <span>Quick test:</span>
+        <button class="chip mono" onclick="quickScan('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK</button>
+        <button class="chip mono" onclick="quickScan('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">WIF</button>
+        <button class="chip mono" onclick="quickScan('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">JUP</button>
 Gunakan kode dengan hati-hati.
-Quick test:
-BONK
-WIF
-JUP
 PYTH
 Token Name
 SYM
 Address
 ANALYZING
-Price (USD)
-$0.00
 
 
-24h Change
-0.00%
+Price (USD)$0.00
+24h Change0.00%
+Pool Liquidity$0
+FDV / MCap$0
 
-
-Pool Liquidity
-$0
-
-
-FDV / MCap
-$0
 
 
 Guard Safety Score
 85
 out of 100 (Higher = Safer)
-
-
 
 
 On-Chain & CoinGecko Risk Diagnostics
@@ -277,8 +191,6 @@ Post Report on X
 
 
 
-
-
 Built for Superteam Earn Hackathon • Powered by CoinGecko Data & On-Chain API • Solana Guard Radar
 let currentReport = null;
 window.addEventListener('DOMContentLoaded', () => {
@@ -288,9 +200,7 @@ document.getElementById('cgApiKey').value = savedKey;
 updateApiIndicator(true);
 }
 });
-function toggleApiBox() {
-document.getElementById('apiBox').classList.toggle('hidden');
-}
+function toggleApiBox() { document.getElementById('apiBox').classList.toggle('hidden'); }
 function saveApiKey() {
 const val = document.getElementById('cgApiKey').value.trim();
 if (!val) return;
@@ -306,27 +216,17 @@ updateApiIndicator(false);
 function updateApiIndicator(hasKey) {
 const dot = document.getElementById('apiStatusDot');
 const txt = document.getElementById('apiStatusText');
-if (hasKey) {
-dot.classList.add('active');
-txt.textContent = 'CoinGecko Analyst API Active';
-} else {
-dot.classList.remove('active');
-txt.textContent = 'Public / Demo Mode';
+if (hasKey) { dot.classList.add('active'); txt.textContent = 'CoinGecko Analyst API Active'; }
+else { dot.classList.remove('active'); txt.textContent = 'Public / Demo Mode'; }
 }
-}
-function quickScan(addr) {
-document.getElementById('tokenInput').value = addr;
-scanToken();
-}
+function quickScan(addr) { document.getElementById('tokenInput').value = addr; scanToken(); }
 function showBanner(msg, isError = false) {
 const b = document.getElementById('statusBanner');
 b.classList.remove('hidden', 'error');
 if (isError) b.classList.add('error');
 b.textContent = msg;
 }
-function hideBanner() {
-document.getElementById('statusBanner').classList.add('hidden');
-}
+function hideBanner() { document.getElementById('statusBanner').classList.add('hidden'); }
 function fmtUsd(num) {
 if (!num || isNaN(num)) return '$0.00';
 if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
@@ -337,13 +237,9 @@ return '$' + num.toFixed(2);
 }
 async function scanToken() {
 const address = document.getElementById('tokenInput').value.trim();
-if (!address) {
-showBanner('Please enter a valid Solana token mint address.', true);
-return;
-}
+if (!address) { showBanner('Please enter a valid Solana token mint address.', true); return; }
 const btn = document.getElementById('scanBtn');
-btn.disabled = true;
-btn.textContent = 'Scanning...';
+btn.disabled = true; btn.textContent = 'Scanning...';
 showBanner('Fetching real-time liquidity, FDV, and pool telemetry from CoinGecko...');
 document.getElementById('resultSection').classList.add('hidden');
 const apiKey = localStorage.getItem('cg_analyst_key');
@@ -352,17 +248,13 @@ let tokenData = null;
 if (apiKey) {
 const proUrl = https://coingecko.com{address}?include=top_pools;
 const res = await fetch(proUrl, { headers: { 'x-cg-pro-api-key': apiKey } });
-if (res.ok) {
-const json = await res.json();
-tokenData = parseCoinGeckoOnchain(json, address, 'CoinGecko Analyst Pro API');
-}
+if (res.ok) tokenData = parseCoinGeckoOnchain(await res.json(), address, 'CoinGecko Analyst Pro API');
 }
 if (!tokenData) {
 const pubUrl = https://geckoterminal.com{address}?include=top_pools;
 const res = await fetch(pubUrl);
 if (!res.ok) throw new Error('Token not found on Solana DEX pools or invalid mint address.');
-const json = await res.json();
-tokenData = parseCoinGeckoOnchain(json, address, 'CoinGecko On-Chain Public API');
+tokenData = parseCoinGeckoOnchain(await res.json(), address, 'CoinGecko On-Chain Public API');
 }
 const analysis = evaluateRisk(tokenData);
 currentReport = { ...tokenData, ...analysis };
@@ -373,93 +265,54 @@ document.getElementById('resultSection').classList.remove('hidden');
 } catch (err) {
 showBanner(err.message || 'Failed to fetch token data. Check the mint address and try again.', true);
 } finally {
-btn.disabled = false;
-btn.textContent = 'Scan Risk';
+btn.disabled = false; btn.textContent = 'Scan Risk';
 }
 }
 function parseCoinGeckoOnchain(json, address, sourceLabel) {
 const attr = json.data?.attributes || {};
 const included = json.included || [];
 const topPool = included.find(i => i.type === 'pool')?.attributes || {};
-const price = parseFloat(attr.price_usd || topPool.base_token_price_usd || 0);
-const liquidity = parseFloat(attr.total_reserve_in_usd || topPool.reserve_in_usd || 0);
-const fdv = parseFloat(attr.fdv_usd || 0);
-const mcap = parseFloat(attr.market_cap_usd || fdv || 0);
-const vol24h = parseFloat(attr.volume_usd?.h24 || topPool.volume_usd?.h24 || 0);
-const change24h = parseFloat(topPool.price_change_percentage?.h24 || 0);
-const poolCreated = topPool.pool_created_at ? new Date(topPool.pool_created_at) : null;
-const buys24h = topPool.transactions?.h24?.buys || 0;
-const sells24h = topPool.transactions?.h24?.sells || 0;
 return {
 name: attr.name || 'Unknown Solana Token',
 symbol: attr.symbol || 'UNKNOWN',
 address,
-price,
-liquidity,
-fdv,
-mcap,
-vol24h,
-change24h,
-poolCreated,
-buys24h,
-sells24h,
+price: parseFloat(attr.price_usd || topPool.base_token_price_usd || 0),
+liquidity: parseFloat(attr.total_reserve_in_usd || topPool.reserve_in_usd || 0),
+fdv: parseFloat(attr.fdv_usd || 0),
+mcap: parseFloat(attr.market_cap_usd || attr.fdv_usd || 0),
+vol24h: parseFloat(attr.volume_usd?.h24 || topPool.volume_usd?.h24 || 0),
+change24h: parseFloat(topPool.price_change_percentage?.h24 || 0),
+poolCreated: topPool.pool_created_at ? new Date(topPool.pool_created_at) : null,
+buys24h: topPool.transactions?.h24?.buys || 0,
+sells24h: topPool.transactions?.h24?.sells || 0,
 dexName: topPool.dex_id || 'Solana DEX',
 sourceLabel
 };
 }
 function evaluateRisk(d) {
-let score = 100;
-const factors = [];
-if (d.liquidity < 10000) {
-score -= 35;
-factors.push({ title: 'Critical Low Liquidity', status: 'DANGER', detail: Pool reserve is only ${fmtUsd(d.liquidity)}. High slippage & rug-pull exposure. });
-} else if (d.liquidity < 50000) {
-score -= 18;
-factors.push({ title: 'Thin Long-Tail Liquidity', status: 'WARN', detail: Pool reserve (${fmtUsd(d.liquidity)}) is modest; large orders may move price sharply. });
-} else {
-factors.push({ title: 'Healthy Liquidity Depth', status: 'PASS', detail: Strong pool reserve of ${fmtUsd(d.liquidity)} detected on ${d.dexName}. });
-}
+let score = 100; const factors = [];
+if (d.liquidity < 10000) { score -= 35; factors.push({ title: 'Critical Low Liquidity', status: 'DANGER', detail: Pool reserve is only ${fmtUsd(d.liquidity)}. High slippage & rug-pull exposure. }); }
+else if (d.liquidity < 50000) { score -= 18; factors.push({ title: 'Thin Long-Tail Liquidity', status: 'WARN', detail: Pool reserve (${fmtUsd(d.liquidity)}) is modest; large orders may move price sharply. }); }
+else { factors.push({ title: 'Healthy Liquidity Depth', status: 'PASS', detail: Strong pool reserve of ${fmtUsd(d.liquidity)} detected on ${d.dexName}. }); }
 const liqFdvRatio = d.fdv > 0 ? (d.liquidity / d.fdv) * 100 : 0;
-if (d.fdv > 0 && liqFdvRatio < 1) {
-score -= 25;
-factors.push({ title: 'Severe FDV Overhang', status: 'DANGER', detail: Liquidity is only ${liqFdvRatio.toFixed(2)}% of FDV (${fmtUsd(d.fdv)}). High dump risk. });
-} else if (d.fdv > 0 && liqFdvRatio < 3) {
-score -= 10;
-factors.push({ title: 'Low Liquidity / FDV Ratio', status: 'WARN', detail: Liquidity covers ${liqFdvRatio.toFixed(2)}% of FDV. Watch token unlock schedules. });
-} else {
-factors.push({ title: 'Balanced Liquidity / FDV', status: 'PASS', detail: Liquidity-to-FDV ratio stands at ${liqFdvRatio.toFixed(2)}%. });
-}
+if (d.fdv > 0 && liqFdvRatio < 1) { score -= 25; factors.push({ title: 'Severe FDV Overhang', status: 'DANGER', detail: Liquidity is only ${liqFdvRatio.toFixed(2)}% of FDV (${fmtUsd(d.fdv)}). High dump risk. }); }
+else if (d.fdv > 0 && liqFdvRatio < 3) { score -= 10; factors.push({ title: 'Low Liquidity / FDV Ratio', status: 'WARN', detail: Liquidity covers ${liqFdvRatio.toFixed(2)}% of FDV. Watch token unlock schedules. }); }
+else { factors.push({ title: 'Balanced Liquidity / FDV', status: 'PASS', detail: Liquidity-to-FDV ratio stands at ${liqFdvRatio.toFixed(2)}%. }); }
 let ageDays = 999;
 if (d.poolCreated) {
 ageDays = Math.floor((Date.now() - d.poolCreated.getTime()) / (1000 * 60 * 60 * 24));
-if (ageDays < 3) {
-score -= 20;
-factors.push({ title: 'Newly Deployed Pool', status: 'DANGER', detail: Pool created ${ageDays} day(s) ago. Fresh long-tail launches carry elevated risk. });
-} else if (ageDays < 14) {
-score -= 10;
-factors.push({ title: 'Young Market History', status: 'WARN', detail: Pool is ${ageDays} days old. Still in early price discovery. });
-} else {
-factors.push({ title: 'Established Pool Age', status: 'PASS', detail: Active on-chain trading history spanning ${ageDays} days. });
-}
+if (ageDays < 3) { score -= 20; factors.push({ title: 'Newly Deployed Pool', status: 'DANGER', detail: Pool created ${ageDays} day(s) ago. Fresh long-tail launches carry elevated risk. }); }
+else if (ageDays < 14) { score -= 10; factors.push({ title: 'Young Market History', status: 'WARN', detail: Pool is ${ageDays} days old. Still in early price discovery. }); }
+else { factors.push({ title: 'Established Pool Age', status: 'PASS', detail: Active on-chain trading history spanning ${ageDays} days. }); }
 }
 const totalTx = d.buys24h + d.sells24h;
 const buyRatio = totalTx > 0 ? (d.buys24h / totalTx) * 100 : 50;
-if (Math.abs(d.change24h) > 60) {
-score -= 15;
-factors.push({ title: 'Extreme 24h Volatility', status: 'WARN', detail: Price swung ${d.change24h.toFixed(2)}% in 24h. Exercise strict position sizing. });
-} else {
-factors.push({ title: 'Order Flow Telemetry', status: 'PASS', detail: 24h Buy/Sell split: ${buyRatio.toFixed(0)}% Buys / ${(100 - buyRatio).toFixed(0)}% Sells (${totalTx.toLocaleString()} txns). });
-}
+if (Math.abs(d.change24h) > 60) { score -= 15; factors.push({ title: 'Extreme 24h Volatility', status: 'WARN', detail: Price swung ${d.change24h.toFixed(2)}% in 24h. Exercise strict position sizing. }); }
+else { factors.push({ title: 'Order Flow Telemetry', status: 'PASS', detail: 24h Buy/Sell split: ${buyRatio.toFixed(0)}% Buys / ${(100 - buyRatio).toFixed(0)}% Sells (${totalTx.toLocaleString()} txns). }); }
 score = Math.max(5, Math.min(99, score));
-let level = 'LOW RISK';
-let color = '#10b981';
-if (score < 45) {
-level = 'HIGH RISK';
-color = '#f43f5e';
-} else if (score < 75) {
-level = 'MEDIUM RISK';
-color = '#f59e0b';
-}
+let level = 'LOW RISK', color = '#10b981';
+if (score < 45) { level = 'HIGH RISK'; color = '#f43f5e'; }
+else if (score < 75) { level = 'MEDIUM RISK'; color = '#f59e0b'; }
 return { score, level, color, factors, liqFdvRatio, ageDays };
 }
 function renderResults(r) {
@@ -473,76 +326,35 @@ chgEl.style.color = r.change24h >= 0 ? '#34d399' : '#fb7185';
 document.getElementById('resLiquidity').textContent = fmtUsd(r.liquidity);
 document.getElementById('resFdv').textContent = fmtUsd(r.fdv);
 const scoreEl = document.getElementById('resScore');
-scoreEl.textContent = r.score;
-scoreEl.style.color = r.color;
+scoreEl.textContent = r.score; scoreEl.style.color = r.color;
 const bar = document.getElementById('scoreBar');
-bar.style.width = ${r.score}%;
-bar.style.backgroundColor = r.color;
+bar.style.width = ${r.score}%; bar.style.backgroundColor = r.color;
 const badge = document.getElementById('riskBadge');
-badge.textContent = r.level;
-badge.style.color = r.color;
-badge.style.backgroundColor = ${r.color}18;
-const container = document.getElementById('riskFactors');
-container.innerHTML = r.factors.map(f => {
+badge.textContent = r.level; badge.style.color = r.color; badge.style.backgroundColor = ${r.color}18;
+document.getElementById('riskFactors').innerHTML = r.factors.map(f => {
 const cls = f.status === 'PASS' ? 'tag-pass' : f.status === 'WARN' ? 'tag-warn' : 'tag-danger';
-return `
-
-
-${f.title}
-${f.status}
-${f.detail}
-`;
+return <div class="factor-item"><div class="factor-top"><span class="factor-title">${f.title}</span><span class="status-tag ${cls}">${f.status}</span></div><p class="factor-desc">${f.detail}</p></div>;
 }).join('');
 }
 function drawReportCard(r) {
 const canvas = document.getElementById('reportCanvas');
 const ctx = canvas.getContext('2d');
 const bg = ctx.createLinearGradient(0, 0, 900, 470);
-bg.addColorStop(0, '#070b14');
-bg.addColorStop(1, '#0f172a');
-ctx.fillStyle = bg;
-ctx.fillRect(0, 0, 900, 470);
-ctx.strokeStyle = r.color;
-ctx.lineWidth = 4;
-ctx.strokeRect(14, 14, 872, 442);
-ctx.fillStyle = '#9945FF';
-ctx.fillRect(40, 38, 12, 34);
-ctx.fillStyle = '#14F195';
-ctx.fillRect(52, 38, 12, 34);
-ctx.fillStyle = '#ffffff';
-ctx.font = '800 24px sans-serif';
-ctx.fillText('SOLANA GUARD RADAR', 78, 63);
-ctx.fillStyle = '#94a3b8';
-ctx.font = '600 14px sans-serif';
-ctx.fillText('LONG-TAIL TOKEN RISK & LIQUIDITY SCANNER • POWERED BY COINGECKO', 40, 95);
-ctx.fillStyle = ${r.color}25;
-ctx.fillRect(650, 38, 210, 44);
-ctx.strokeStyle = r.color;
-ctx.lineWidth = 2;
-ctx.strokeRect(650, 38, 210, 44);
-ctx.fillStyle = r.color;
-ctx.font = '800 18px sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText(r.level, 755, 66);
-ctx.textAlign = 'left';
-ctx.fillStyle = '#ffffff';
-ctx.font = '800 34px sans-serif';
-ctx.fillText(${r.name} ($${r.symbol}), 40, 155);
-ctx.fillStyle = '#64748b';
-ctx.font = '500 15px monospace';
-ctx.fillText(Mint: ${r.address}, 40, 182);
-ctx.fillStyle = '#090e1a';
-ctx.fillRect(650, 115, 210, 130);
-ctx.strokeStyle = '#1e293b';
-ctx.strokeRect(650, 115, 210, 130);
-ctx.fillStyle = '#94a3b8';
-ctx.font = '700 13px sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText('GUARD SAFETY SCORE', 755, 142);
-ctx.fillStyle = r.color;
-ctx.font = '800 54px monospace';
-ctx.fillText(${r.score}/100, 755, 202);
-ctx.textAlign = 'left';
+bg.addColorStop(0, '#070b14'); bg.addColorStop(1, '#0f172a');
+ctx.fillStyle = bg; ctx.fillRect(0, 0, 900, 470);
+ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 872, 442);
+ctx.fillStyle = '#9945FF'; ctx.fillRect(40, 38, 12, 34);
+ctx.fillStyle = '#14F195'; ctx.fillRect(52, 38, 12, 34);
+ctx.fillStyle = '#ffffff'; ctx.font = '800 24px sans-serif'; ctx.fillText('SOLANA GUARD RADAR', 78, 63);
+ctx.fillStyle = '#94a3b8'; ctx.font = '600 14px sans-serif'; ctx.fillText('LONG-TAIL TOKEN RISK & LIQUIDITY SCANNER • POWERED BY COINGECKO', 40, 95);
+ctx.fillStyle = ${r.color}25; ctx.fillRect(650, 38, 210, 44);
+ctx.strokeStyle = r.color; ctx.lineWidth = 2; ctx.strokeRect(650, 38, 210, 44);
+ctx.fillStyle = r.color; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(r.level, 755, 66); ctx.textAlign = 'left';
+ctx.fillStyle = '#ffffff'; ctx.font = '800 34px sans-serif'; ctx.fillText(${r.name} ($${r.symbol}), 40, 155);
+ctx.fillStyle = '#64748b'; ctx.font = '500 15px monospace'; ctx.fillText(Mint: ${r.address}, 40, 182);
+ctx.fillStyle = '#090e1a'; ctx.fillRect(650, 115, 210, 130); ctx.strokeStyle = '#1e293b'; ctx.strokeRect(650, 115, 210, 130);
+ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('GUARD SAFETY SCORE', 755, 142);
+ctx.fillStyle = r.color; ctx.font = '800 54px monospace'; ctx.fillText(${r.score}/100, 755, 202); ctx.textAlign = 'left';
 const metrics = [
 { label: 'PRICE (USD)', val: fmtUsd(r.price) },
 { label: 'POOL LIQUIDITY', val: fmtUsd(r.liquidity) },
@@ -550,45 +362,26 @@ const metrics = [
 { label: 'LIQ / FDV RATIO', val: ${r.liqFdvRatio.toFixed(2)}% }
 ];
 metrics.forEach((m, idx) => {
-const x = 40 + idx * 208;
-const y = 270;
-ctx.fillStyle = '#090e1a';
-ctx.fillRect(x, y, 194, 92);
-ctx.strokeStyle = '#1e293b';
-ctx.strokeRect(x, y, 194, 92);
-ctx.fillStyle = '#94a3b8';
-ctx.font = '700 12px sans-serif';
-ctx.fillText(m.label, x + 16, y + 30);
-ctx.fillStyle = '#f8fafc';
-ctx.font = '800 22px monospace';
-ctx.fillText(m.val, x + 16, y + 66);
+const x = 40 + idx * 208, y = 270;
+ctx.fillStyle = '#090e1a'; ctx.fillRect(x, y, 194, 92); ctx.strokeStyle = '#1e293b'; ctx.strokeRect(x, y, 194, 92);
+ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px sans-serif'; ctx.fillText(m.label, x + 16, y + 30);
+ctx.fillStyle = '#f8fafc'; ctx.font = '800 22px monospace'; ctx.fillText(m.val, x + 16, y + 66);
 });
-ctx.fillStyle = '#64748b';
-ctx.font = '600 13px sans-serif';
-ctx.fillText(Scanned: ${new Date().toUTCString()} • Data: CoinGecko API, 40, 422);
-ctx.fillStyle = '#14F195';
-ctx.textAlign = 'right';
-ctx.fillText('@Abdul107560 • Solana Guard Radar', 860, 422);
-ctx.textAlign = 'left';
+ctx.fillStyle = '#64748b'; ctx.font = '600 13px sans-serif'; ctx.fillText(Scanned: ${new Date().toUTCString()} • Data: CoinGecko API, 40, 422);
+ctx.fillStyle = '#14F195'; ctx.textAlign = 'right'; ctx.fillText('@Abdul107560 • Solana Guard Radar', 860, 422); ctx.textAlign = 'left';
 }
 function downloadCard() {
 if (!currentReport) return;
-const canvas = document.getElementById('reportCanvas');
 const link = document.createElement('a');
 link.download = solana-guard-${currentReport.symbol.toLowerCase()}-report.png;
-link.href = canvas.toDataURL('image/png');
+link.href = document.getElementById('reportCanvas').toDataURL('image/png');
 link.click();
 }
 function shareToX() {
 if (!currentReport) return;
 const r = currentReport;
-const text = 🛡️ Solana Guard Radar Scan: $${r.symbol}\n\n +
-• Guard Safety Score: ${r.score}/100 (${r.level})\n +
-• Pool Liquidity: ${fmtUsd(r.liquidity)}\n +
-• Liq/FDV Ratio: ${r.liqFdvRatio.toFixed(2)}%\n +
-• Mint: ${r.address}\n\n +
-Powered by @coingecko Data #Solana #DeFi;
-const url = https://twitter.com{encodeURIComponent(text)};
-window.open(url, '_blank');
+const text = 🛡️ Solana Guard Radar Scan: $${r.symbol}\n\n• Guard Safety Score: ${r.score}/100 (${r.level})\n• Pool Liquidity: ${fmtUsd(r.liquidity)}\n• Liq/FDV Ratio: ${r.liqFdvRatio.toFixed(2)}%\n• Mint: ${r.address}\n\nPowered by @coingecko Data #Solana #DeFi;
+window.open(https://twitter.com{encodeURIComponent(text)}, '_blank');
 }
+
 
